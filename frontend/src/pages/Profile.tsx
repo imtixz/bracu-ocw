@@ -1,8 +1,31 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { authService } from '../services/auth';
+import { User } from '../types/auth';
 
 const Profile: React.FC = () => {
   const { user } = useAuth();
+  const [profileData, setProfileData] = useState<User | null>(user);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchFreshProfile = async () => {
+      if (!user) return;
+      
+      try {
+        setLoading(true);
+        const freshProfile = await authService.getProfile();
+        setProfileData(freshProfile);
+      } catch (error) {
+        console.error('Failed to fetch fresh profile data:', error);
+        setProfileData(user);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFreshProfile();
+  }, [user]);
 
   return (
     <div className="min-h-screen bg-white font-mono">
@@ -15,26 +38,26 @@ const Profile: React.FC = () => {
           <div className="space-y-6">
             <div className="border-b-2 border-black pb-4">
               <div className="text-xs font-bold uppercase tracking-wider mb-2">Email</div>
-              <div className="text-lg">{user?.email}</div>
+              <div className="text-lg">{profileData?.email}</div>
             </div>
             
             <div className="border-b-2 border-black pb-4">
               <div className="text-xs font-bold uppercase tracking-wider mb-2">Role</div>
               <div className="inline-block border-2 border-black px-4 py-2 bg-black text-white text-sm font-bold uppercase tracking-wider">
-                {user?.role}
+                {profileData?.role}
               </div>
             </div>
 
             <div className="border-b-2 border-black pb-4">
               <div className="text-xs font-bold uppercase tracking-wider mb-2">Score</div>
-              <div className="text-3xl font-bold">{user?.score || 0}</div>
-              <div className="text-xs uppercase tracking-wider mt-1">Points from {user?.uploadCount || 0} uploads</div>
+              <div className="text-3xl font-bold">{profileData?.score || 0}</div>
+              <div className="text-xs uppercase tracking-wider mt-1">Points from {profileData?.uploadCount || 0} uploads</div>
             </div>
             
             <div className="pb-4">
               <div className="text-xs font-bold uppercase tracking-wider mb-2">Member Since</div>
               <div className="text-lg">
-                {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
+                {profileData?.createdAt ? new Date(profileData.createdAt).toLocaleDateString() : 'N/A'}
               </div>
             </div>
           </div>

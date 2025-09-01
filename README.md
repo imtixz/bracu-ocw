@@ -15,11 +15,13 @@ bracu-ocw/
 ## Getting Started
 
 1. Install dependencies:
+
    ```bash
    pnpm install
    ```
 
 2. Run development servers:
+
    ```bash
    pnpm dev
    ```
@@ -32,11 +34,11 @@ bracu-ocw/
 ## Development
 
 - Frontend runs on `http://localhost:5173`
-- Backend runs on `http://localhost:3001`
+- Backend runs on `http://localhost:3000`
 
 ## Scripts
 
-- `pnpm dev` - Start all development servers
+- `pnpm start:dev` - Start all development servers
 - `pnpm build` - Build all projects
 - `pnpm lint` - Lint all projects
 - `pnpm type-check` - Type check all projects
