@@ -35,6 +35,11 @@ export class CoursesController {
     return this.coursesService.findAll();
   }
 
+  @Get('admin/stats')
+  @UseGuards(JwtAuthGuard, AdminGuard)
+  getAdminStats() {
+    return this.coursesService.getAdminStats();
+  }
 
   @Get('code/:code')
   findByCode(@Param('code') code: string) {

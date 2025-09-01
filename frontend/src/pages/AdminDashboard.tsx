@@ -7,6 +7,7 @@ import {
   CreateCourseData,
   UpdateCourseData,
 } from "../services/courses";
+import { adminService, AdminStats } from "../services/admin";
 
 const departments = [
   "Architecture",
@@ -28,6 +29,7 @@ const AdminDashboard: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [courses, setCourses] = useState<Course[]>([]);
+  const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState("courses");
@@ -45,6 +47,7 @@ const AdminDashboard: React.FC = () => {
 
   useEffect(() => {
     loadCourses();
+    loadStats();
   }, []);
 
   const loadCourses = async () => {
@@ -61,8 +64,14 @@ const AdminDashboard: React.FC = () => {
     }
   };
 
-  const totalMaterials = 42; // This would come from API
-  const totalStudents = 145; // This would come from API
+  const loadStats = async () => {
+    try {
+      const statsData = await adminService.getStats();
+      setStats(statsData);
+    } catch (err) {
+      console.error("Error loading stats:", err);
+    }
+  };
 
   const resetForm = () => {
     setFormData({
@@ -166,17 +175,17 @@ const AdminDashboard: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
           <div className="border-2 border-black p-6 shadow-[4px_4px_0px_0px_black] text-center">
             <div className="text-xs font-bold uppercase tracking-wider mb-2">Total Courses</div>
-            <div className="text-6xl font-bold mb-2">{courses.length}</div>
-            <div className="text-xs uppercase tracking-wider">{courses.length} active</div>
+            <div className="text-6xl font-bold mb-2">{stats?.totalCourses || 0}</div>
+            <div className="text-xs uppercase tracking-wider">{stats?.activeCourses || 0} active</div>
           </div>
           <div className="border-2 border-black p-6 shadow-[4px_4px_0px_0px_black] text-center">
             <div className="text-xs font-bold uppercase tracking-wider mb-2">Total Materials</div>
-            <div className="text-6xl font-bold mb-2">{totalMaterials}</div>
+            <div className="text-6xl font-bold mb-2">{stats?.totalMaterials || 0}</div>
             <div className="text-xs uppercase tracking-wider">Across all courses</div>
           </div>
           <div className="border-2 border-black p-6 shadow-[4px_4px_0px_0px_black] text-center">
             <div className="text-xs font-bold uppercase tracking-wider mb-2">Total Students</div>
-            <div className="text-6xl font-bold mb-2">{totalStudents}</div>
+            <div className="text-6xl font-bold mb-2">{stats?.totalStudents || 0}</div>
             <div className="text-xs uppercase tracking-wider">Currently enrolled</div>
           </div>
           <div className="border-2 border-black p-6 shadow-[4px_4px_0px_0px_black] text-center">
@@ -290,11 +299,11 @@ const AdminDashboard: React.FC = () => {
                   <h3 className="text-lg font-bold uppercase tracking-wider mb-4">System Statistics</h3>
                   <div className="grid grid-cols-2 gap-6">
                     <div className="border-2 border-black p-6 text-center shadow-[4px_4px_0px_0px_black]">
-                      <div className="text-4xl font-bold mb-2">{courses.length}</div>
+                      <div className="text-4xl font-bold mb-2">{stats?.activeCourses || 0}</div>
                       <div className="text-xs font-bold uppercase tracking-wider">Active Courses</div>
                     </div>
                     <div className="border-2 border-black p-6 text-center shadow-[4px_4px_0px_0px_black]">
-                      <div className="text-4xl font-bold mb-2">0</div>
+                      <div className="text-4xl font-bold mb-2">{(stats?.totalCourses || 0) - (stats?.activeCourses || 0)}</div>
                       <div className="text-xs font-bold uppercase tracking-wider">Archived Courses</div>
                     </div>
                   </div>
