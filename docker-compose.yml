@@ -1,0 +1,26 @@
+version: "3.8"
+
+services:
+  mongodb:
+    # Connection URL for this MongoDB instance:
+    # mongodb://admin:password123@localhost:27017/bracu_ocw?authSource=admin
+    image: mongo:7.0
+    container_name: bracu-ocw-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password123
+      MONGO_INITDB_DATABASE: bracu_ocw
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - bracu-ocw-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  bracu-ocw-network:
+    driver: bridge

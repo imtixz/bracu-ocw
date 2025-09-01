@@ -1,0 +1,23 @@
+{
+  "name": "bracu-ocw",
+  "version": "1.0.0",
+  "description": "BRAC University Open Course Ware",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "build": "pnpm run --recursive build",
+    "start:dev": "pnpm run --parallel start:dev",
+    "start:prod": "pnpm run --parallel start:prod",
+    "lint": "pnpm run --recursive lint",
+    "type-check": "pnpm run --recursive type-check",
+    "install:all": "pnpm install"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "packageManager": "pnpm@10.14.0"
+}
